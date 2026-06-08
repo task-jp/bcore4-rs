@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "Rust client library for controlling bCore / bCore4 BLE robot core devices (std host + no_std protocol layer)"
 license = "MIT"
-repository = "https://github.com/task-jp/bcore4-rs"
+repository = "https://github.com/task-jp/bcore-rs"
 keywords = ["ble", "bluetooth", "robot", "bcore", "no-std"]
 categories = ["hardware-support", "embedded", "no-std"]
 # crates.io 公開物に含めないもの（GitHub リポジトリには残る。exclude は package/publish のみに効く）:
