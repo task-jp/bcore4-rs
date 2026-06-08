@@ -1,6 +1,6 @@
-# bcore
+# bcore-rs
 
-bCore / bCore4（超小型 BLE ロボットコアデバイス）を制御する Rust ライブラリ。
+bCore シリーズ（初代 / bCore2 / bCoreMX / bCore3 / bCore4）——超小型 BLE ロボットコアデバイス——を制御する Rust ライブラリ。crate 名は `bcore`。
 
 最大 2 モーター・4 サーボ・4 ポート出力を、モーター `0x80`=停止などの仕様どおりに扱えます。プロトコル仕様: <https://github.com/ymmtynk/bCore/wiki/2.1._bCoreServiceCharacteristic>
 
@@ -119,7 +119,7 @@ btleplug は BlueZ を DBus 経由で利用します。ビルドには `libdbus-
 
 ## このプロジェクトについて
 
-bCore / bCore4（[ymmtynk](https://github.com/ymmtynk/bCore) による製品）をホスト側から制御するための **非公式** Rust クライアントです。本家への貢献ではなく独立実装で、製品名・GATT 仕様は ymmtynk に帰属します（仕様出典は上記 wiki）。
+bCore シリーズ（[ymmtynk](https://github.com/ymmtynk/bCore) による製品）をホスト側から制御するための **非公式** Rust クライアントです。同一 GATT 仕様ファミリの初代 / bCore2 / bCoreMX / bCore3 / bCore4 を制御できます（bCore4 専用ではありません）。本家への貢献ではなく独立実装で、製品名・GATT 仕様は ymmtynk に帰属します（仕様出典は上記 wiki）。
 
 ## ライセンス
 
