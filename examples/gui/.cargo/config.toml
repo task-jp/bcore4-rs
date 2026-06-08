@@ -1,0 +1,15 @@
+# desktop は host、wio は Wio Terminal(thumbv7em) へクロスコンパイルする。
+# ここで既定ターゲットは設定しない（設定すると `cargo run --bin desktop` まで thumbv7em に
+# なって壊れるため）。組込みは --target を明示する＝下記エイリアスで省略できる。
+
+[target.thumbv7em-none-eabihf]
+# cortex-m-rt のリンカスクリプト link.x を使う。
+rustflags = ["-C", "link-arg=-Tlink.x"]
+# UF2 ブートローダ(リセット2回押し)へ hf2 で書き込み、verify 後にアプリ起動。
+# `cargo wio-flash` で「ビルド→フラッシュ→リセット」まで実行される。
+runner = ["hf2", "elf"]
+
+[alias]
+# Wio Terminal 版のビルド／フラッシュ（thumbv7em クロス・組込み bin 群を有効化）。
+wio = "build --release --bin wio --features embedded --target thumbv7em-none-eabihf"
+wio-flash = "run --release --bin wio --features embedded --target thumbv7em-none-eabihf"

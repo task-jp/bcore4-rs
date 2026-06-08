@@ -1,0 +1,98 @@
+# bCore4 コントローラ GUI サンプル（PC と Wio Terminal の両対応・1アプリ）。
+#
+# 同じアプリを2プラットフォームでビルドする:
+#   - desktop (host)        : cargo run --bin desktop
+#   - Wio Terminal (thumbv7em): cargo wio       （.cargo/config.toml のエイリアス）
+#
+# UI(ui/app.slint) と操作ロジック(bcore::ui_model) は両者で共有し、プラットフォーム固有の
+# 依存だけをターゲット別 [target.*.dependencies] に分けている。組込みは固定ターゲットへ
+# クロスコンパイルが必要なので、cargo の example ターゲットにはできず独立クレートにする
+# （下記 [workspace] で親と切り離す）。
+[workspace]
+
+[package]
+name = "bcore-gui"
+version = "0.1.0"
+edition = "2021"
+publish = false
+# bin ごとに required-features を付けたいので自動検出は使わず明示する。
+autobins = false
+
+[features]
+# 組込み(Wio Terminal)向け bin を有効化するゲート。host の `cargo build` では無効なので
+# 組込み bin はスキップされ、desktop だけがビルドされる。
+embedded = []
+
+# --- バイナリ ---
+[[bin]]
+name = "desktop" # PC 版（host）
+path = "src/bin/desktop.rs"
+
+[[bin]]
+name = "wio" # Wio Terminal 版（組込み）
+path = "src/bin/wio.rs"
+required-features = ["embedded"]
+
+[[bin]]
+name = "probe" # Wio: BLE central 疎通確認（scan→connect→ダンプ）
+path = "src/bin/probe.rs"
+required-features = ["embedded"]
+
+[[bin]]
+name = "uitest" # Wio: UI 描画単体テスト
+path = "src/bin/uitest.rs"
+required-features = ["embedded"]
+
+[[bin]]
+name = "wifitest" # Wio: 無線疎通テスト
+path = "src/bin/wifitest.rs"
+required-features = ["embedded"]
+
+# --- host(PC, desktop) 向け依存 ---
+[target.'cfg(not(target_os = "none"))'.dependencies]
+# bcore の std(device/btleplug) 層 + GUI 共有モデル(ui_model)。
+bcore = { path = "../..", features = ["std"] }
+slint = "1.16"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "time", "macros"] }
+
+# --- 組込み(Wio Terminal, thumbv7em) 向け依存 ---
+[target.'cfg(target_os = "none")'.dependencies]
+# bcore の protocol/eRPC 層(no_std) + GUI 共有モデル(ui_model)。device(btleplug) は含めない。
+bcore = { path = "../..", default-features = false, features = ["wio"] }
+
+# Wio Terminal BSP（pins/clock/usb/delay を利用。Wifi は自前 UART 構成）。
+wio_terminal = "0.9.0"
+
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+panic-halt = "0.2"
+nb = "1"
+embedded-hal-nb = "1"
+embedded-hal = "1"
+
+# LCD(ILI9341) 描画（Slint software-renderer のライン flush 先）。
+embedded-graphics = "0.8"
+
+# Slint GUI（no_std MCU）。Slint は alloc 必須なので embedded-alloc でヒープを用意。
+embedded-alloc = "0.7"
+slint = { version = "1.16", default-features = false, features = [
+    "compat-1-2",
+    "renderer-software",
+    "unsafe-single-threaded",
+    "libm",
+] }
+
+# USB-CDC ロギング（/dev/ttyACM* にデバッグ出力）。
+usb-device = "0.3"
+usbd-serial = "0.2"
+
+# .slint UI を Rust にコンパイル（build.rs。host は既定レンダラ、MCU は software-renderer）。
+[build-dependencies]
+slint-build = "1.16"
+
+# Wio Terminal(組込み)向けのサイズ最適化（フラッシュ節約・UF2 を小さく）。
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+debug = 2 # パニック位置のデバッグ情報は残す（フラッシュには載らない）

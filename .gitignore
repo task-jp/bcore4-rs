@@ -1,0 +1,13 @@
+# Rust ビルド成果物。
+# このプロジェクトは CARGO_TARGET_DIR=.target を使う（各クレート直下に .target/ が出る）。
+# 既定の target/ も併せて無視する。
+.target/
+target/
+**/.target/
+**/target/
+
+# バックアップ・エディタ・OS 由来のゴミ。
+*.bak
+*.swp
+*~
+.DS_Store
